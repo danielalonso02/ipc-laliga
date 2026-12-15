@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posesión de valor · LaLiga 2025/26</title>
+<meta name="claude:search" content="Web interactiva sobre cómo usa cada equipo de LaLiga 2025/26 el balón: reparto de la posesión en cinco tipos pesados por xG, con datos de eventos y xG, y la posesión de valor como resumen. Compara la posesión clásica con el valor de la posesión, muestra el perfil de cada equipo en un mapa del campo, su evolución por jornadas y un explorador de partidos. Incluye la validación de la métrica frente a puntos, xG y field tilt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1512);--ink:light-dark(#14201a,#e9efe9);--ink2:light-dark(#55645b,#a3b2a8);
+--line:light-dark(#e3e8e4,#26332c);--card:light-dark(#f4f7f4,#161f1a);
+--pitch:light-dark(#1f6b3a,#123d24);--pitch2:light-dark(#22743f,#15452a);--chalk:#f3f7f2;
+--acc:#f47230;--grey:#9c9c9c;--home:light-dark(#1b64be,#519ced);--away:#f47230;
+--t0:#84b9f3;--t1:#519ced;--t2:#257de0;--t3:#1b64be;--t4:#0e3d7e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5.4vw,52px);font-weight:700}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:700;margin-bottom:6px}
+h3{font-size:22px;font-weight:600;margin-bottom:8px}
+p{margin:0 0 12px;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:48px 0;border-top:1px solid var(--line)}
+.lead{color:var(--ink2);font-size:17px}
+.scroll{overflow-x:auto}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,.row:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* Hero */
+.hero{background:var(--pitch);color:var(--chalk);padding:36px 0 40px;position:relative;
+ background-image:repeating-linear-gradient(90deg,var(--pitch) 0 8.33%,var(--pitch2) 8.33% 16.66%)}
+.hero .lead{color:#d3e6d8}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px;align-items:start;margin-top:22px}
+@media(max-width:900px){.hero .grid{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.kpi b{display:block;font:700 40px/1 "Barlow Condensed",sans-serif}
+.kpi span{font-size:14px;color:#d3e6d8}
+.board{background:rgba(0,0,0,.22);border-radius:14px;padding:14px 14px 10px}
+.board .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.board button{background:transparent;color:var(--chalk);border-color:rgba(255,255,255,.35)}
+.board button[aria-pressed=true]{background:var(--chalk);color:#123d24}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;align-items:center}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.row{display:grid;grid-template-columns:118px minmax(0,1fr) 44px;align-items:center;gap:8px;min-height:27px;cursor:pointer;border-radius:6px;padding:0 4px}
+.row:hover,.row.sel{background:rgba(255,255,255,.12)}
+.row .nm{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tr{position:relative;height:20px}
+.row .ln{position:absolute;top:9px;height:2px;background:rgba(255,255,255,.45)}
+.row .pd,.row .id{position:absolute;top:4px;width:12px;height:12px;border-radius:50%;margin-left:-6px;box-shadow:0 0 0 2px var(--pitch)}
+.row .pd{background:#c9d2cc}.row .id{background:var(--acc)}
+.row .v{font:600 15px "Barlow Condensed",sans-serif;text-align:right}
+.mid{position:absolute;top:-2px;bottom:-2px;border-left:1px dashed rgba(255,255,255,.5)}
+.axis{display:grid;grid-template-columns:118px minmax(0,1fr) 44px;gap:8px;font-size:13px;color:#d3e6d8;padding:0 4px}
+.axis div{position:relative;height:18px}.axis span{position:absolute;transform:translateX(-50%)}
+
+/* Weights */
+.wgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;align-items:start}
+@media(max-width:900px){.wgrid{grid-template-columns:minmax(0,1fr)}}
+.wrow{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;margin:10px 0}
+.wrow .t{font-weight:600}
+.wbar{position:relative;height:34px}
+.wbar .z{position:absolute;top:0;bottom:0;border-left:1px solid var(--ink2)}
+.wbar .o{position:absolute;top:2px;height:10px;background:var(--grey);border-radius:0 4px 4px 0}
+.wbar .l{position:absolute;top:15px;height:16px;background:var(--acc);border-radius:0 4px 4px 0}
+.wbar .l.neg{border-radius:4px 0 0 4px}
+.wbar small{position:absolute;top:13px;font-weight:600;font-size:14px}
+.note{font-size:14px;color:var(--ink2)}
+svg text{font-family:Barlow,sans-serif}
+
+/* Team */
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:20px}
+@media(max-width:900px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:18px}
+.card{background:var(--card);border-radius:12px;padding:12px 14px}
+.card b{display:block;font:700 34px/1.05 "Barlow Condensed",sans-serif}
+.card span{font-size:14px;color:var(--ink2)}
+.card.hl b{color:var(--acc)}
+.stackbar{display:flex;height:26px;border-radius:6px;overflow:hidden;gap:2px;margin:4px 0}
+.stackbar div{height:100%}
+.sbl{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.tlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0 10px}
+.sq{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.chart{width:100%;display:block}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:8px 10px;border-radius:8px;max-width:240px;z-index:9;display:none;line-height:1.35}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+
+/* Match */
+.mctl{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin:16px 0 8px}
+.score .tm{font:600 24px/1.1 "Barlow Condensed",sans-serif}
+.score .tm.a{text-align:right}
+.score .res{font:700 44px/1 "Barlow Condensed",sans-serif;text-align:center}
+.cmp{display:grid;grid-template-columns:56px minmax(0,1fr) 110px minmax(0,1fr) 56px;gap:8px;align-items:center;margin:8px 0;font-size:15px}
+.cmp .c{text-align:center;color:var(--ink2);font-size:14px}
+.cmp .bl{display:flex;justify-content:flex-end}.cmp .br{display:flex}
+.cmp .bl div,.cmp .br div{height:14px;border-radius:4px}
+.cmp .n{font-weight:600}.cmp .n.r{text-align:right}
+.tl{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:center;margin:5px 0;font-size:14px}
+.tl .b{display:flex;height:20px;border-radius:5px;overflow:hidden;gap:2px;background:var(--line)}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+@media(max-width:900px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* Validation */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--ink2);font-size:14px}
+tr.me td{font-weight:600;background:var(--card)}
+tr.me td:first-child{box-shadow:inset 3px 0 var(--acc)}
+.finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px}
+.finds div{border-top:3px solid var(--line);padding-top:10px}
+.finds b{display:block;font:700 30px/1.05 "Barlow Condensed",sans-serif;margin-bottom:4px}
+footer{background:var(--pitch);color:#d3e6d8;padding:28px 0;font-size:14px}
+footer a{color:var(--chalk)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}
+ .row,.axis{grid-template-columns:92px minmax(0,1fr) 38px}.cmp{grid-template-columns:44px minmax(0,1fr) 84px minmax(0,1fr) 44px}}
+@media(prefers-reduced-motion:no-preference){.row .id,.row .ln{transition:left .4s,width .4s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <h1>Cómo usa cada equipo el balón, y cuánto vale cada segundo</h1>
+  <p class="lead">No todo el tiempo con el balón vale lo mismo. Tenerlo cerca del área rival genera ocasiones; perderlo cerca de tu portería te las genera en contra. Aquí se ve cómo reparte su posesión cada equipo de LaLiga 2025/26 y cuánto vale.</p>
+  <div class="grid">
+   <div>
+    <div class="kpis" id="kpis"></div>
+    <p class="lead" style="font-size:16px">Pulsa un equipo para ver su perfil, su mapa de valor y sus partidos.</p>
+   </div>
+   <div class="board">
+    <div class="ctl">
+     <span style="font-size:14px">Ordenar por:</span>
+     <button data-s="up" aria-pressed="true">Campo rival</button>
+     <button data-s="def" aria-pressed="false">Defensiva</button>
+     <button data-s="ges" aria-pressed="false">Gestión</button>
+     <button data-s="q" aria-pressed="false">Valor por segundo</button>
+    </div>
+    <div class="legend" id="hLeg"></div>
+    <div id="prows" style="margin-top:8px" role="list">Cargando datos…</div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main>
+<section id="metodo"><div class="wrap">
+ <h2>Cuánto vale cada tipo de posesión</h2>
+ <p class="lead">Medimos qué suele pasar en los 10 segundos siguientes a cada momento con balón: cuántas ocasiones de gol creas y cuántas concedes. El tiempo cerca del área vale 100; perder el balón en tu campo vale menos que nada.</p>
+ <details class="note" style="margin:8px 0 4px"><summary style="cursor:pointer;min-height:32px">Cómo se calcula</summary><p class="note">Peso de cada tipo = xG a favor menos xG en contra (sin penaltis) en los 10 s siguientes, de media y ponderado por tiempo, escalado con Amenaza = 100. En gris, los pesos de la idea original (0/20/40/70/100), puestos a ojo.</p></details>
+ <div class="wgrid">
+  <div>
+   <div class="legend" style="margin:10px 0"><span><i class="sq" style="background:var(--grey)"></i>Idea original</span><span><i class="sq" style="background:var(--acc)"></i>Aprendido con xG (IC 90 %)</span></div>
+   <div id="weights"></div>
+   <p class="note">Los pesos salen casi iguales en la primera y en la segunda vuelta. Entre corchetes, el margen de error (intervalo del 90 % remuestreando partidos).</p>
+  </div>
+  <div>
+   <h3>Qué es cada tipo</h3>
+   <svg id="typepitch" class="chart" viewBox="0 0 105 68" role="img" aria-label="Campo con las zonas de cada tipo de posesión"></svg>
+   <div id="typedefs" class="note" style="margin-top:10px"></div>
+  </div>
+ </div>
+</div></section>
+
+<section id="equipo"><div class="wrap">
+ <h2 id="tTitle">Perfil de equipo</h2>
+ <div class="mctl"><label for="teamSel" class="note" style="align-self:center">Equipo</label><select id="teamSel"></select></div>
+ <p class="lead" id="tLead"></p>
+ <div class="cards" id="tCards"></div>
+ <div class="tgrid">
+  <div>
+   <h3>Dónde tiene el balón y dónde le sirve</h3>
+   <div class="seg"><button id="zT" aria-pressed="false">% del tiempo</button><button id="zV" aria-pressed="true">% del valor</button></div>
+   <svg id="pitch" class="chart" viewBox="-2 -2 109 72" role="img" aria-label="Mapa del campo por zonas"></svg>
+   <p class="note">Ataca hacia la derecha. Toca una zona para ver el detalle.</p>
+  </div>
+  <div>
+   <h3>Cómo reparte su tiempo con balón</h3>
+   <div class="tlegend" id="tLeg"></div>
+   <div id="tStack"></div>
+   <h3 style="margin-top:22px">Jornada a jornada</h3>
+   <div class="legend note"><span><i class="dot" style="background:var(--acc)"></i>Posesión de valor</span><span><i class="dot" style="background:var(--grey)"></i>Posesión %</span></div>
+   <svg id="series" class="chart" height="230" role="img" aria-label="Posesión de valor y posesión por jornada"></svg>
+   <p class="note">Toca un punto para abrir el partido.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="hero" id="pvalor"><div class="wrap">
+ <h2>La posesión de valor: todo esto en una sola cifra</h2>
+ <p class="lead" id="pvLead">Posesión de valor = % del valor de la posesión del partido que es tuyo (50 = igualdad). Resume el reparto en un número.</p>
+ <div class="board" style="margin-top:18px;max-width:900px">
+  <div class="ctl">
+   <span style="font-size:14px">Ordenar:</span>
+   <button data-s="pv" aria-pressed="true">Posesión de valor</button>
+   <button data-s="pts" aria-pressed="false">Puntos</button>
+   <button data-s="gap" aria-pressed="false">Diferencia</button>
+  </div>
+  <div class="legend"><span><i class="dot" style="background:#c9d2cc"></i>Posesión %</span><span><i class="dot" style="background:var(--acc)"></i>Posesión de valor</span></div>
+  <div id="rows" style="margin-top:8px" role="list"></div>
+  <div class="axis" id="axis"></div>
+ </div>
+</div></section>
+
+<section id="partido"><div class="wrap">
+ <h2>Explorador de partidos</h2>
+ <div class="mctl">
+  <label class="note" for="mdSel" style="align-self:center">Jornada</label><select id="mdSel"></select>
+  <label class="note" for="mSel" style="align-self:center">Partido</label><select id="mSel"></select>
+ </div>
+ <div class="score" id="score"></div>
+ <div class="mgrid">
+  <div id="cmp"></div>
+  <div>
+   <h3>Quién mandó en cada cuarto de hora</h3>
+   <div class="legend note" id="tlLeg"></div>
+   <div id="tl"></div>
+   <p class="note">Qué parte del valor de la posesión fue de cada equipo en cada tramo . Vacío si hubo menos de 2 minutos de balón en juego.</p>
+  </div>
+ </div>
+</div></section>
+
+<section id="valida"><div class="wrap">
+ <h2>¿Funciona? Lo bueno, lo malo y lo que no sabemos</h2>
+ <p class="lead">Una métrica nueva tiene que demostrar que aporta algo. Esto es lo que sale al compararla con lo que ya existe.</p>
+ <div class="finds" id="finds"></div>
+ <details style="margin-top:24px"><summary style="cursor:pointer;min-height:44px;font-weight:600">Ver la tabla técnica</summary>
+ <p class="note">Correlaciones de Pearson con los 20 equipos. Con 20 equipos el margen de error es de unos ±0,3, así que diferencias de 0,05 no significan nada. Estabilidad = correlación entre jornadas pares e impares. Field tilt = % del tiempo con balón en el último tercio.</p>
+ <div class="scroll"><table class="stack" id="vtab"></table></div></details>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <p>Datos: eventos y xG de LaLiga 2025/26, 380 partidos; tracking de Metrica Sports (sample-data) para validar. Aquí solo hay datos agregados. Análisis: Daniel Alonso Curiel.</p>
+ <p style="margin:0">Método: segmentos de posesión con balón en juego (huecos ≤ 10 s), tipos según la posición del balón y lo que pasa en los 10 s siguientes, pesos = xG neto medio por tipo. Penaltis excluidos.</p>
+</div></footer>
+<div class="tip" id="tip"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=v=>v==null?'–':v.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>v==null?'–':v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
+const TC=['var(--t0)','var(--t1)','var(--t2)','var(--t3)','var(--t4)'];
+const DEFS={Defensiva:'en tu campo, y lo pierdes en menos de 10 segundos sin avanzar.',Gestión:'en tu campo, lo mueves sin avanzar y sin perderlo.',Construcción:'en tu campo, avanzando al menos 10 metros.',Territorial:'en campo rival, pero lejos del área.',Amenaza:'cerca del área rival y por el centro: donde se remata.'};
+const tip=$('#tip');
+const showTip=(e,h)=>{tip.innerHTML=h;tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-250);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'};
+const hideTip=()=>tip.style.display='none';
+let D,T,byName,matchById,sortKey='pv',pKey='up',team,zMode='v';
+
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;T=d.teams;byName=Object.fromEntries(T.map(t=>[t.name,t]));
+ matchById=Object.fromEntries(d.matches.map(m=>[m.id,m]));init()}).catch(()=>{$('#prows').textContent='No se pudieron cargar los datos.'});
+
+function init(){
+ const ath=byName['Athletic Club'];
+ const W=D.diag.weights,bt=D.diag.by_type,tot=D.types.reduce((x,t)=>x+bt[t].time*W[t],0);
+ const vs=t=>bt[t].time*W[t]/tot*100;
+ const am=[...T].sort((a,b)=>b.sh[4]-a.sh[4])[0];
+ $('#kpis').innerHTML=[
+  [f1(W['Defensiva']),'Lo que vale perder el balón en tu campo: resta (cerca del área rival vale 100)'],
+  [f1(bt['Gestión'].time)+' %','del tiempo con balón se pasa atrás sin avanzar, y casi no vale nada'],
+  [f1(vs('Amenaza'))+' %','del valor sale de solo el '+f1(bt['Amenaza'].time)+' % del tiempo: el que se juega cerca del área'],
+  [f1(am.sh[4])+' %',`del tiempo del ${esc(am.name)} es cerca del área rival, el que más de la liga (media ${f1(bt['Amenaza'].time)} %)`]
+ ].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+ $('#hLeg').innerHTML=D.types.map((t,i)=>`<span><i class="sq" style="background:${TC[i]}"></i>${t}</span>`).join('');
+ if(ath)$('#pvLead').textContent=`La posesión clásica cuenta minutos. La posesión de valor cuenta lo que valen: qué parte del valor de la posesión de un partido es tuya. 50 es empate. El Athletic tiene el ${f1(ath.poss)} % del balón, pero el ${f1(ath.pv)} % de posesión de valor, porque su balón vive en campo rival.`;
+ document.querySelectorAll('#pvalor .board button').forEach(b=>b.onclick=()=>{sortKey=b.dataset.s;document.querySelectorAll('#pvalor .board button').forEach(x=>x.setAttribute('aria-pressed',x===b));board()});
+ document.querySelectorAll('header .board button').forEach(b=>b.onclick=()=>{pKey=b.dataset.s;document.querySelectorAll('header .board button').forEach(x=>x.setAttribute('aria-pressed',x===b));profiles()});
+ $('#teamSel').innerHTML=[...T].sort((a,b)=>a.name.localeCompare(b.name,'es')).map(t=>`<option>${esc(t.name)}</option>`).join('');
+ $('#teamSel').onchange=e=>setTeam(e.target.value,true);
+ $('#zT').onclick=()=>{zMode='t';zBtns();pitch()};$('#zV').onclick=()=>{zMode='v';zBtns();pitch()};
+ const mds=[...new Set(D.matches.map(m=>m.md))];
+ $('#mdSel').innerHTML=mds.map(m=>`<option value="${m}">Jornada ${m}</option>`).join('');
+ $('#mdSel').onchange=e=>{fillMatches(+e.target.value);showMatch(+$('#mSel').value)};
+ $('#mSel').onchange=e=>showMatch(+e.target.value);
+ profiles();weights();typePitch();board();validation();
+ setTeam('Athletic Club',false);
+ new ResizeObserver(()=>{if(team)series()}).observe($('#series'));
+}
+
+function profiles(){
+ const K={up:[t=>t.sh[3]+t.sh[4],'% en campo rival'],def:[t=>t.sh[0],'% Defensiva'],ges:[t=>t.sh[1],'% Gestión'],q:[t=>t.q,'valor por segundo']}[pKey];
+ const rows=[...T].sort((a,b)=>K[0](b)-K[0](a));
+ $('#prows').innerHTML=rows.map(t=>`<div class="row prow${team&&t.name===team.name?' sel':''}" role="listitem" tabindex="0" data-t="${esc(t.name)}" aria-label="${esc(t.name)}: ${K[1]} ${f1(K[0](t))}">
+  <span class="nm">${esc(t.name)}</span><span class="stackbar" style="height:18px;margin:0">${t.sh.map((x,i)=>`<div style="width:${x}%;background:${TC[i]}"></div>`).join('')}</span><span class="v">${f1(K[0](t))}</span></div>`).join('');
+ document.querySelectorAll('.prow').forEach(r=>{const go=()=>{setTeam(r.dataset.t,true);$('#equipo').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+  r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
+  r.onmousemove=e=>{const t=byName[r.dataset.t];showTip(e,`<b>${esc(t.name)}</b><br>${D.types.map((x,i)=>`${x} ${f1(t.sh[i])} %`).join('<br>')}<br>Valor por segundo ${f1(t.q)} · Posesión de valor ${f1(t.pv)}`)};r.onmouseleave=hideTip});
+}
+
+function board(){
+ const k={pv:t=>-t.pv,pts:t=>-t.pts,gap:t=>-(t.pv-t.poss)}[sortKey];
+ const rows=[...T].sort((a,b)=>k(a)-k(b));
+ const lo=35,hi=75,p=v=>(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*100;
+ $('#rows').innerHTML=rows.map(t=>{const a=p(t.poss),b=p(t.pv);
+  return `<div class="row${team&&t.name===team.name?' sel':''}" role="listitem" tabindex="0" data-t="${esc(t.name)}" aria-label="${esc(t.name)}: posesión ${f1(t.poss)} %, posesión de valor ${f1(t.pv)}">
+  <span class="nm">${esc(t.name)}</span><span class="tr"><span class="mid" style="left:${p(50)}%"></span><span class="ln" style="left:${Math.min(a,b)}%;width:${Math.abs(b-a)}%"></span><span class="pd" style="left:${a}%"></span><span class="id" style="left:${b}%"></span></span><span class="v">${f1(t.pv)}</span></div>`}).join('');
+ $('#axis').innerHTML=`<i></i><div>${[40,50,60,70].map(v=>`<span style="left:${p(v)}%">${v}</span>`).join('')}</div><i></i>`;
+ document.querySelectorAll('#rows .row').forEach(r=>{const go=()=>{setTeam(r.dataset.t,true);$('#equipo').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+  r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
+  r.onmousemove=e=>{const t=byName[r.dataset.t];showTip(e,`<b>${esc(t.name)}</b><br>Posesión ${f1(t.poss)} % · Posesión de valor ${f1(t.pv)}<br>% de xG ${f1(t.xgs)} · ${t.pts} puntos`)};r.onmouseleave=hideTip});
+}
+
+function weights(){
+ const W=D.diag.weights,CI=D.diag.weights_ci,O=D.diag.weights_orig;
+ const lo=-20,hi=105,p=v=>(v-lo)/(hi-lo)*100,z=p(0);
+ $('#weights').innerHTML=D.types.map(t=>{const w=W[t],neg=w<0;
+  return `<div class="wrow"><span class="t">${t}</span><div class="wbar"><span class="z" style="left:${z}%"></span>
+  <span class="o" style="left:${z}%;width:${p(O[t])-z}%"></span>
+  <span class="l${neg?' neg':''}" style="left:${neg?p(w):z}%;width:${Math.abs(p(w)-z)}%"></span>
+  <small style="left:calc(${neg?z:p(w)}% + 6px)">${f1(w)}${t==='Amenaza'?'':' ['+f1(CI[t][0])+' a '+f1(CI[t][1])+']'}</small></div></div>`}).join('');
+}
+
+function typePitch(){
+ const L='stroke="#fff" stroke-width=".5" fill="none"';
+ $('#typepitch').innerHTML=`<rect x="0" y="0" width="105" height="68" fill="var(--pitch)"/>
+ <rect x="0" y="0" width="52.5" height="68" fill="var(--t2)" opacity=".55"/>
+ <rect x="52.5" y="0" width="52.5" height="68" fill="var(--t3)" opacity=".75"/>
+ <rect x="80" y="13.84" width="25" height="40.32" fill="var(--t4)"/>
+ <rect x="0" y="0" width="105" height="68" ${L}/><line x1="52.5" y1="0" x2="52.5" y2="68" ${L}/><circle cx="52.5" cy="34" r="9.15" ${L}/>
+ <rect x="88.5" y="13.84" width="16.5" height="40.32" ${L}/><rect x="0" y="13.84" width="16.5" height="40.32" ${L}/>
+ <text x="26" y="31" fill="#fff" font-size="4.2" text-anchor="middle">Campo propio</text>
+ <text x="26" y="37" fill="#fff" font-size="3" text-anchor="middle">Defensiva · Gestión · Construcción</text>
+ <text x="66" y="8" fill="#fff" font-size="4.2" text-anchor="middle">Territorial</text>
+ <text x="92.5" y="35.5" fill="#fff" font-size="4.2" text-anchor="middle">Amenaza</text>
+ <path d="M44 60 L60 60" stroke="#fff" stroke-width=".7" marker-end="url(#ar)"/><defs><marker id="ar" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4z" fill="#fff"/></marker></defs>
+ <text x="62" y="61" fill="#fff" font-size="3">ataque</text>`;
+ const bt=D.diag.by_type;
+ $('#typedefs').innerHTML=D.types.map((t,i)=>`<div style="margin:6px 0"><i class="sq" style="background:${TC[i]}"></i><b>${t}</b>: ${DEFS[t]} ${f1(bt[t].time)} % del tiempo.</div>`).join('');
+}
+
+function zBtns(){$('#zT').setAttribute('aria-pressed',zMode==='t');$('#zV').setAttribute('aria-pressed',zMode==='v')}
+
+function setTeam(name,fromUser){
+ team=byName[name];if(!team)return;$('#teamSel').value=name;
+ document.querySelectorAll('.row').forEach(r=>r.classList.toggle('sel',r.dataset.t===name));
+ const rk=[...T].sort((a,b)=>b.pv-a.pv).indexOf(team)+1,rp=[...T].sort((a,b)=>b.poss-a.poss).indexOf(team)+1;
+ $('#tTitle').textContent=team.name;
+ const gap=team.pv-team.poss;
+ const bt=D.diag.by_type,up=team.sh[3]+team.sh[4],lgUp=bt['Territorial'].time+bt['Amenaza'].time,rq=[...T].sort((a,b)=>b.q-a.q).indexOf(team)+1;
+ $('#tLead').textContent=`Pasa el ${f1(up)} % de su tiempo con balón en campo rival (media de la liga: ${f1(lgUp)} %) y pierde el balón atrás el ${f1(team.sh[0])} % del tiempo (media: ${f1(bt['Defensiva'].time)} %). Es el ${rq}º que más saca de cada segundo con balón. ${Math.abs(gap)<1.5?'Su balón vale más o menos lo que dura.':gap>0?`Su balón vale más de lo que dura: ${rp}º en posesión, pero ${rk}º en posesión de valor.`:`Su balón vale menos de lo que dura: ${rp}º en posesión, pero ${rk}º en posesión de valor.`}`;
+ $('#tCards').innerHTML=[['Valor de cada segundo con balón (cerca del área = 100)',f1(team.q),1],['Posesión de valor',f1(team.pv)],['Posesión %',f1(team.poss)],['% de xG',f1(team.xgs)],['Puntos',team.pts],['Goles',`${team.gf}-${team.ga}`]]
+  .map(c=>`<div class="card${c[2]?' hl':''}"><b>${c[1]}</b><span>${c[0]}</span></div>`).join('');
+ pitch();stack();series();
+ const last=team.md[team.md.length-1];
+ openMatch(last[4]);
+}
+
+function pitch(){
+ const [XB,YB]=D.grid,cw=105/XB,ch=68/YB,k=zMode==='t'?2:3;
+ const z=team.zones,mx=Math.max(...z.map(c=>c[k]));
+ const L='stroke="#fff" stroke-width=".45" fill="none"';
+ const cells=z.map(c=>{const v=c[k],o=(v/mx)*0.92;
+  return `<rect class="zc" x="${c[0]*cw}" y="${(YB-1-c[1])*ch}" width="${cw}" height="${ch}" fill="var(--acc)" fill-opacity="${o.toFixed(3)}" data-c="${c.join(',')}"/>
+  <text x="${c[0]*cw+cw/2}" y="${(YB-1-c[1])*ch+ch/2+1.3}" fill="#fff" font-size="3.6" text-anchor="middle" pointer-events="none">${Math.round(v)}%</text>`}).join('');
+ $('#pitch').innerHTML=`<rect x="-2" y="-2" width="109" height="72" fill="var(--pitch)" rx="2"/>${cells}
+ <rect x="0" y="0" width="105" height="68" ${L}/><line x1="52.5" y1="0" x2="52.5" y2="68" ${L}/><circle cx="52.5" cy="34" r="9.15" ${L}/>
+ <rect x="88.5" y="13.84" width="16.5" height="40.32" ${L}/><rect x="0" y="13.84" width="16.5" height="40.32" ${L}/>`;
+ document.querySelectorAll('.zc').forEach(r=>{const h=e=>{const c=r.dataset.c.split(',').map(Number);showTip(e,`${f1(c[2])} % del tiempo con balón<br>${f1(c[3])} % del valor generado<br>Tipo más frecuente: ${D.types[c[4]]}`)};r.onmousemove=h;r.onclick=h;r.onmouseleave=hideTip});
+}
+
+function stack(){
+ const lg=D.types.map(t=>D.diag.by_type[t].time);
+ $('#tLeg').innerHTML=D.types.map((t,i)=>`<span><i class="sq" style="background:${TC[i]}"></i>${t}</span>`).join('');
+ const bar=(lab,v)=>`<div class="sbl"><span>${lab}</span><div class="stackbar">${v.map((x,i)=>`<div style="width:${x}%;background:${TC[i]}" title="${D.types[i]}: ${f1(x)} %"></div>`).join('')}</div></div>`;
+ $('#tStack').innerHTML=bar('Equipo',team.sh)+bar('Liga',lg)+
+  `<p class="note" style="margin-top:6px">${D.types.map((t,i)=>`${t} ${f1(team.sh[i])} % (liga ${f1(lg[i])})`).join(' · ')}</p>`;
+}
+
+function series(){
+ const svg=$('#series'),W=svg.clientWidth||600,H=230,m={l:30,r:10,t:10,b:24};
+ const x=d=>m.l+(d-1)/37*(W-m.l-m.r),y=v=>m.t+(1-(v-10)/80)*(H-m.t-m.b);
+ const md=team.md,line=i=>md.map((d,j)=>`${j?'L':'M'}${x(d[0]).toFixed(1)},${y(d[i]).toFixed(1)}`).join('');
+ const grid=[20,50,80].map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${v===50?'stroke-dasharray="3 3" stroke="var(--ink2)"':''}/><text x="${m.l-6}" y="${y(v)+4}" font-size="12" text-anchor="end" fill="var(--ink2)">${v}</text>`).join('');
+ const xt=[1,10,19,28,38].map(d=>`<text x="${x(d)}" y="${H-6}" font-size="12" text-anchor="middle" fill="var(--ink2)">J${d}</text>`).join('');
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=grid+xt+`<path d="${line(2)}" fill="none" stroke="var(--grey)" stroke-width="2"/><path d="${line(1)}" fill="none" stroke="var(--acc)" stroke-width="2"/>`+
+  md.map(d=>`<circle cx="${x(d[0])}" cy="${y(d[1])}" r="4.5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>`).join('')+
+  md.map(d=>`<rect class="hit" x="${x(d[0])-W/80}" y="${m.t}" width="${W/40}" height="${H-m.t-m.b}" fill="transparent" data-g="${d[4]}" style="cursor:pointer"/>`).join('');
+ svg.querySelectorAll('.hit').forEach(r=>{const g=+r.dataset.g,mm=matchById[g],d=md.find(q=>q[4]===g);
+  r.onmousemove=e=>showTip(e,`J${mm.md} · ${esc(mm.home)} ${mm.hs}-${mm.as} ${esc(mm.away)}<br>Posesión de valor ${f1(d[1])} · Posesión ${f1(d[2])} % · % xG ${f1(d[3])}`);
+  r.onmouseleave=hideTip;r.onclick=()=>{hideTip();openMatch(g);$('#partido').scrollIntoView({behavior:'smooth'})}});
+}
+
+function fillMatches(md,sel){
+ const ms=D.matches.filter(m=>m.md===md);
+ $('#mSel').innerHTML=ms.map(m=>`<option value="${m.id}">${esc(m.home)} ${m.hs}-${m.as} ${esc(m.away)}</option>`).join('');
+ if(sel)$('#mSel').value=sel;
+}
+function openMatch(id){const m=matchById[id];$('#mdSel').value=m.md;fillMatches(m.md,id);showMatch(id)}
+
+function showMatch(id){
+ const m=matchById[id];if(!m)return;
+ $('#score').innerHTML=`<div class="tm" style="color:var(--home)">${esc(m.home)}</div><div class="res">${m.hs} – ${m.as}</div><div class="tm a" style="color:var(--away)">${esc(m.away)}</div>`;
+ const rows=[['Posesión de valor','pv',f1,100],['Posesión %','poss',f1,100],['xG (sin penaltis)','xg',f2,null],['Tiros','shots',v=>v,null],['Field tilt','ft',f1,100]];
+ $('#cmp').innerHTML=rows.map(([lab,k,fmt])=>{const a=m.h[k],b=m.a[k],s=(a+b)||1;
+  return `<div class="cmp"><span class="n">${fmt(a)}</span><div class="bl"><div style="width:${a/s*100}%;background:var(--home)"></div></div><span class="c">${lab}</span><div class="br"><div style="width:${b/s*100}%;background:var(--away)"></div></div><span class="n r">${fmt(b)}</span></div>`}).join('')+
+  `<h3 style="margin-top:18px">Tipo de posesión (% de su tiempo con balón)</h3>`+
+  D.types.map((t,i)=>{const a=m.h.sh[i],b=m.a.sh[i];return `<div class="cmp"><span class="n">${f1(a)}</span><div class="bl"><div style="width:${a}%;background:var(--home);opacity:.85"></div></div><span class="c">${t}</span><div class="br"><div style="width:${b}%;background:var(--away);opacity:.85"></div></div><span class="n r">${f1(b)}</span></div>`}).join('');
+ $('#tlLeg').innerHTML=`<span><i class="sq" style="background:var(--home)"></i>${esc(m.home)}</span><span><i class="sq" style="background:var(--away)"></i>${esc(m.away)}</span>`;
+ const B=D.block_min;
+ $('#tl').innerHTML=m.tl.map((v,i)=>`<div class="tl"><span>${i*B}-${(i+1)*B}'</span><div class="b">${v==null?'':`<div style="width:${v}%;background:var(--home)" title="${esc(m.home)} ${f1(v)}"></div><div style="width:${100-v}%;background:var(--away)" title="${esc(m.away)} ${f1(100-v)}"></div>`}</div></div>`).join('');
+}
+
+function validation(){
+ const M=D.diag.metrics,keys=['possession_pct','field_tilt','pvalor_pesos_fijos','pvalor','pvalor_continuo','pvalor_calidad','xg_share'];
+ const cols=[['r_puntos','r con puntos'],['r_dif_xg','r con dif. de xG'],['fiabilidad','Estabilidad'],['pred_puntos','1ª vuelta → puntos 2ª'],['pred_pct_xg','1ª vuelta → % xG 2ª'],['r_field_tilt','r con field tilt']];
+ $('#vtab').innerHTML=`<thead><tr><th>Métrica</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>`+
+  keys.filter(k=>M[k]).map(k=>`<tr class="${k==='pvalor'?'me':''}"><td>${esc(M[k].label)}</td>${cols.map(c=>`<td>${f2(M[k][c[0]])}</td>`).join('')}</tr>`).join('')+'</tbody>';
+ const vi=byName['Villarreal'],tr=D.diag.tracking;
+ const F=[
+  [f2(M.pvalor.fiabilidad),'Es fiable','Si partes la temporada en dos, ordena a los equipos casi igual en las dos mitades. El % de xG, mucho menos ('+f2(M.xg_share.fiabilidad)+'), porque depende de pocos tiros.'],
+  [f2(M.pvalor.pred_puntos),'Anticipa la segunda vuelta','La posesión de valor de la primera vuelta anticipa los puntos de la segunda tan bien como el xG o la posesión. Con solo 20 equipos, no se puede decir que sea mejor.'],
+  [f2(M.pvalor.r_field_tilt),'Se parece a algo que ya existe','En la clasificación de temporada, la posesión de valor es casi igual al field tilt (cuánto tiempo pasa cada equipo en el último tercio). Lo nuevo es el reparto por tipos, que perder el balón atrás reste y la lectura partido a partido.'],
+  [f2(M.pvalor_pesos_fijos.r_puntos),'El índice importa menos que el reparto','Con los pesos puestos a ojo, la clasificación casi no cambia. Los pesos de verdad importan para saber dónde está el valor de cada equipo.'],
+  [vi?f1(vi.pv):'–','No mide eficacia','El Villarreal hizo 72 puntos con poca posesión de valor: tiene poco el balón cerca del área, pero cuando llega, hace daño muy rápido. Mide quién domina, no quién gana.'],
+  [tr['r2_block_height_balon']!=null?f1(tr['r2_block_height_balon'])+' %':'–','La presión no se ve en estos datos','Con datos de posición de todos los jugadores, la zona del balón explica el '+f1(tr['r2_block_height_balon'])+' % de dónde se coloca la defensa rival. Pero la presión sobre quien lleva el balón no se puede deducir solo de las acciones. Por eso la posesión Defensiva se define por perder el balón.']
+ ];
+ $('#finds').innerHTML=F.map(x=>`<div><b>${x[0]}</b><h3>${x[1]}</h3><p class="note">${x[2]}</p></div>`).join('');
+}
+}
+</script>
+</body>
+</html>

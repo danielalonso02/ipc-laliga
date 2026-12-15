@@ -1,0 +1,7 @@
+# Los datos brutos tienen licencia: nunca se suben al repositorio
+data/
+*.xml
+*.xml.gz
+*.parquet
+__pycache__/
+.venv/

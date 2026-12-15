@@ -1,0 +1,54 @@
+{
+  "partidos": 380,
+  "tiros_con_xg": 9489,
+  "pesos_aprendidos": {
+    "Defensiva": -12.6,
+    "Gestión": 0.7,
+    "Construcción": 11.5,
+    "Territorial": 28.8,
+    "Amenaza": 100.0
+  },
+  "pesos_ic90": {
+    "Defensiva": {
+      "p05": -14.0,
+      "p95": -11.5
+    },
+    "Gestión": {
+      "p05": 0.4,
+      "p95": 1.0
+    },
+    "Construcción": {
+      "p05": 10.5,
+      "p95": 12.3
+    },
+    "Territorial": {
+      "p05": 27.5,
+      "p95": 30.0
+    },
+    "Amenaza": {
+      "p05": 100.0,
+      "p95": 100.0
+    }
+  },
+  "pesos_originales": {
+    "Defensiva": 0,
+    "Gestión": 20,
+    "Construcción": 40,
+    "Territorial": 70,
+    "Amenaza": 100
+  },
+  "r2_modelo_xg_continuo": 0.058,
+  "reparto_liga": {
+    "Defensiva": 0.087,
+    "Gestión": 0.142,
+    "Construcción": 0.304,
+    "Territorial": 0.395,
+    "Amenaza": 0.072
+  },
+  "tracking_metrica": {
+    "r2_block_height_balon": 0.819,
+    "r2_nearest_defender_balon": 0.169,
+    "r2_block_height_balon+proxy": 0.817,
+    "r2_nearest_defender_balon+proxy": 0.146
+  }
+}
