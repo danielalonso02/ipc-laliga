@@ -120,26 +120,34 @@ footer a{color:var(--chalk)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}
  .row,.axis{grid-template-columns:92px minmax(0,1fr) 38px}.cmp{grid-template-columns:44px minmax(0,1fr) 84px minmax(0,1fr) 44px}}
 @media(prefers-reduced-motion:no-preference){.row .id,.row .ln{transition:left .4s,width .4s}}
+header.hero .wrap{position:relative}
+header.hero h1{padding-right:110px}
+@media(max-width:600px){header.hero h1{padding-right:0}}
+.lang{position:absolute;top:0;right:0;display:flex;gap:4px;z-index:2}
+.lang button{background:transparent;color:var(--chalk);border:1px solid rgba(255,255,255,.45);min-height:32px;padding:4px 10px;font-size:13px;font-weight:600}
+.lang button[aria-pressed=true]{background:var(--chalk);color:#123d24;border-color:var(--chalk)}
+@media(max-width:600px){.lang{position:static;justify-content:flex-end;margin-bottom:8px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="hero">
  <div class="wrap">
-  <h1>Cómo usa cada equipo el balón, y cuánto vale cada segundo</h1>
-  <p class="lead">No todo el tiempo con el balón vale lo mismo. Tenerlo cerca del área rival genera ocasiones; perderlo cerca de tu portería te las genera en contra. Aquí se ve cómo reparte su posesión cada equipo de LaLiga 2025/26 y cuánto vale.</p>
+  <div class="lang" role="group" aria-label="Idioma / Language"><button data-l="es" aria-pressed="true">ES</button><button data-l="en" aria-pressed="false">EN</button></div>
+  <h1><span data-i18n="h1">Cómo usa cada equipo el balón, y cuánto vale cada segundo</span></h1>
+  <p class="lead"><span data-i18n="lead1">No todo el tiempo con el balón vale lo mismo. Tenerlo cerca del área rival genera ocasiones; perderlo cerca de tu portería te las genera en contra. Aquí se ve cómo reparte su posesión cada equipo de LaLiga 2025/26 y cuánto vale.</span></p>
   <div class="grid">
    <div>
     <div class="kpis" id="kpis"></div>
-    <p class="lead" style="font-size:16px">Pulsa un equipo para ver su perfil, su mapa de valor y sus partidos.</p>
+    <p class="lead" style="font-size:16px"><span data-i18n="clickteam">Pulsa un equipo para ver su perfil, su mapa de valor y sus partidos.</span></p>
    </div>
    <div class="board">
     <div class="ctl">
-     <span style="font-size:14px">Ordenar por:</span>
-     <button data-s="up" aria-pressed="true">Campo rival</button>
-     <button data-s="def" aria-pressed="false">Defensiva</button>
-     <button data-s="ges" aria-pressed="false">Gestión</button>
-     <button data-s="q" aria-pressed="false">Valor por segundo</button>
+     <span style="font-size:14px"><span data-i18n="sortby">Ordenar por:</span></span>
+     <button data-s="up" aria-pressed="true"><span data-i18n="opphalf">Campo rival</span></button>
+     <button data-s="def" aria-pressed="false"><span data-i18n="tDef">Defensiva</span></button>
+     <button data-s="ges" aria-pressed="false"><span data-i18n="tGes">Gestión</span></button>
+     <button data-s="q" aria-pressed="false"><span data-i18n="vps">Valor por segundo</span></button>
     </div>
     <div class="legend" id="hLeg"></div>
     <div id="prows" style="margin-top:8px" role="list">Cargando datos…</div>
@@ -150,17 +158,17 @@ footer a{color:var(--chalk)}
 
 <main>
 <section id="metodo"><div class="wrap">
- <h2>Cuánto vale cada tipo de posesión</h2>
- <p class="lead">Medimos qué suele pasar en los 10 segundos siguientes a cada momento con balón: cuántas ocasiones de gol creas y cuántas concedes. El tiempo cerca del área vale 100; perder el balón en tu campo vale menos que nada.</p>
- <details class="note" style="margin:8px 0 4px"><summary style="cursor:pointer;min-height:32px">Cómo se calcula</summary><p class="note">Peso de cada tipo = xG a favor menos xG en contra (sin penaltis) en los 10 s siguientes, de media y ponderado por tiempo, escalado con Amenaza = 100. En gris, los pesos de la idea original (0/20/40/70/100), puestos a ojo.</p></details>
+ <h2><span data-i18n="h2w">Cuánto vale cada tipo de posesión</span></h2>
+ <p class="lead"><span data-i18n="leadw">Medimos qué suele pasar en los 10 segundos siguientes a cada momento con balón: cuántas ocasiones de gol creas y cuántas concedes. El tiempo cerca del área vale 100; perder el balón en tu campo vale menos que nada.</span></p>
+ <details class="note" style="margin:8px 0 4px"><summary style="cursor:pointer;min-height:32px"><span data-i18n="how">Cómo se calcula</span></summary><p class="note"><span data-i18n="hownote">Peso de cada tipo = xG a favor menos xG en contra (sin penaltis) en los 10 s siguientes, de media y ponderado por tiempo, escalado con Amenaza = 100. En gris, los pesos de la idea original (0/20/40/70/100), puestos a ojo.</span></p></details>
  <div class="wgrid">
   <div>
-   <div class="legend" style="margin:10px 0"><span><i class="sq" style="background:var(--grey)"></i>Idea original</span><span><i class="sq" style="background:var(--acc)"></i>Aprendido con xG (IC 90 %)</span></div>
+   <div class="legend" style="margin:10px 0"><span><i class="sq" style="background:var(--grey)"></i><span data-i18n="orig">Idea original</span></span><span><i class="sq" style="background:var(--acc)"></i><span data-i18n="learned">Aprendido con xG (IC 90 %)</span></span></div>
    <div id="weights"></div>
-   <p class="note">Los pesos salen casi iguales en la primera y en la segunda vuelta. Entre corchetes, el margen de error (intervalo del 90 % remuestreando partidos).</p>
+   <p class="note"><span data-i18n="wnote">Los pesos salen casi iguales en la primera y en la segunda vuelta. Entre corchetes, el margen de error (intervalo del 90 % remuestreando partidos).</span></p>
   </div>
   <div>
-   <h3>Qué es cada tipo</h3>
+   <h3><span data-i18n="whattype">Qué es cada tipo</span></h3>
    <svg id="typepitch" class="chart" viewBox="0 0 105 68" role="img" aria-label="Campo con las zonas de cada tipo de posesión"></svg>
    <div id="typedefs" class="note" style="margin-top:10px"></div>
   </div>
@@ -169,85 +177,101 @@ footer a{color:var(--chalk)}
 
 <section id="equipo"><div class="wrap">
  <h2 id="tTitle">Perfil de equipo</h2>
- <div class="mctl"><label for="teamSel" class="note" style="align-self:center">Equipo</label><select id="teamSel"></select></div>
+ <div class="mctl"><label for="teamSel" class="note" style="align-self:center"><span data-i18n="team">Equipo</span></label><select id="teamSel"></select></div>
  <p class="lead" id="tLead"></p>
  <div class="cards" id="tCards"></div>
  <div class="tgrid">
   <div>
-   <h3>Dónde tiene el balón y dónde le sirve</h3>
-   <div class="seg"><button id="zT" aria-pressed="false">% del tiempo</button><button id="zV" aria-pressed="true">% del valor</button></div>
+   <h3><span data-i18n="where">Dónde tiene el balón y dónde le sirve</span></h3>
+   <div class="seg"><button id="zT" aria-pressed="false"><span data-i18n="ptime">% del tiempo</span></button><button id="zV" aria-pressed="true"><span data-i18n="pval">% del valor</span></button></div>
    <svg id="pitch" class="chart" viewBox="-2 -2 109 72" role="img" aria-label="Mapa del campo por zonas"></svg>
-   <p class="note">Ataca hacia la derecha. Toca una zona para ver el detalle.</p>
+   <p class="note"><span data-i18n="attack">Ataca hacia la derecha. Toca una zona para ver el detalle.</span></p>
   </div>
   <div>
-   <h3>Cómo reparte su tiempo con balón</h3>
+   <h3><span data-i18n="split">Cómo reparte su tiempo con balón</span></h3>
    <div class="tlegend" id="tLeg"></div>
    <div id="tStack"></div>
-   <h3 style="margin-top:22px">Jornada a jornada</h3>
-   <div class="legend note"><span><i class="dot" style="background:var(--acc)"></i>Posesión de valor</span><span><i class="dot" style="background:var(--grey)"></i>Posesión %</span></div>
+   <h3 style="margin-top:22px"><span data-i18n="bymd">Jornada a jornada</span></h3>
+   <div class="legend note"><span><i class="dot" style="background:var(--acc)"></i><span data-i18n="pv">Posesión de valor</span></span><span><i class="dot" style="background:var(--grey)"></i><span data-i18n="poss">Posesión %</span></span></div>
    <svg id="series" class="chart" height="230" role="img" aria-label="Posesión de valor y posesión por jornada"></svg>
-   <p class="note">Toca un punto para abrir el partido.</p>
+   <p class="note"><span data-i18n="tappoint">Toca un punto para abrir el partido.</span></p>
   </div>
  </div>
 </div></section>
 
 <section class="hero" id="pvalor"><div class="wrap">
- <h2>La posesión de valor: todo esto en una sola cifra</h2>
+ <h2><span data-i18n="h2pv">La posesión de valor: todo esto en una sola cifra</span></h2>
  <p class="lead" id="pvLead">Posesión de valor = % del valor de la posesión del partido que es tuyo (50 = igualdad). Resume el reparto en un número.</p>
  <div class="board" style="margin-top:18px;max-width:900px">
   <div class="ctl">
-   <span style="font-size:14px">Ordenar:</span>
-   <button data-s="pv" aria-pressed="true">Posesión de valor</button>
-   <button data-s="pts" aria-pressed="false">Puntos</button>
-   <button data-s="gap" aria-pressed="false">Diferencia</button>
+   <span style="font-size:14px"><span data-i18n="sort">Ordenar:</span></span>
+   <button data-s="pv" aria-pressed="true"><span data-i18n="pv">Posesión de valor</span></button>
+   <button data-s="pts" aria-pressed="false"><span data-i18n="pts">Puntos</span></button>
+   <button data-s="gap" aria-pressed="false"><span data-i18n="gap">Diferencia</span></button>
   </div>
-  <div class="legend"><span><i class="dot" style="background:#c9d2cc"></i>Posesión %</span><span><i class="dot" style="background:var(--acc)"></i>Posesión de valor</span></div>
+  <div class="legend"><span><i class="dot" style="background:#c9d2cc"></i><span data-i18n="poss">Posesión %</span></span><span><i class="dot" style="background:var(--acc)"></i><span data-i18n="pv">Posesión de valor</span></span></div>
   <div id="rows" style="margin-top:8px" role="list"></div>
   <div class="axis" id="axis"></div>
  </div>
 </div></section>
 
 <section id="partido"><div class="wrap">
- <h2>Explorador de partidos</h2>
+ <h2><span data-i18n="h2m">Explorador de partidos</span></h2>
  <div class="mctl">
-  <label class="note" for="mdSel" style="align-self:center">Jornada</label><select id="mdSel"></select>
-  <label class="note" for="mSel" style="align-self:center">Partido</label><select id="mSel"></select>
+  <label class="note" for="mdSel" style="align-self:center"><span data-i18n="md">Jornada</span></label><select id="mdSel"></select>
+  <label class="note" for="mSel" style="align-self:center"><span data-i18n="match">Partido</span></label><select id="mSel"></select>
  </div>
  <div class="score" id="score"></div>
  <div class="mgrid">
   <div id="cmp"></div>
   <div>
-   <h3>Quién mandó en cada cuarto de hora</h3>
+   <h3><span data-i18n="who15">Quién mandó en cada cuarto de hora</span></h3>
    <div class="legend note" id="tlLeg"></div>
    <div id="tl"></div>
-   <p class="note">Qué parte del valor de la posesión fue de cada equipo en cada tramo . Vacío si hubo menos de 2 minutos de balón en juego.</p>
+   <p class="note"><span data-i18n="tlnote">Qué parte del valor de la posesión fue de cada equipo en cada tramo . Vacío si hubo menos de 2 minutos de balón en juego.</span></p>
   </div>
  </div>
 </div></section>
 
 <section id="valida"><div class="wrap">
- <h2>¿Funciona? Lo bueno, lo malo y lo que no sabemos</h2>
- <p class="lead">Una métrica nueva tiene que demostrar que aporta algo. Esto es lo que sale al compararla con lo que ya existe.</p>
+ <h2><span data-i18n="h2v">¿Funciona? Lo bueno, lo malo y lo que no sabemos</span></h2>
+ <p class="lead"><span data-i18n="leadv">Una métrica nueva tiene que demostrar que aporta algo. Esto es lo que sale al compararla con lo que ya existe.</span></p>
  <div class="finds" id="finds"></div>
- <details style="margin-top:24px"><summary style="cursor:pointer;min-height:44px;font-weight:600">Ver la tabla técnica</summary>
- <p class="note">Correlaciones de Pearson con los 20 equipos. Con 20 equipos el margen de error es de unos ±0,3, así que diferencias de 0,05 no significan nada. Estabilidad = correlación entre jornadas pares e impares. Field tilt = % del tiempo con balón en el último tercio.</p>
+ <details style="margin-top:24px"><summary style="cursor:pointer;min-height:44px;font-weight:600"><span data-i18n="seetab">Ver la tabla técnica</span></summary>
+ <p class="note"><span data-i18n="tabnote">Correlaciones de Pearson con los 20 equipos. Con 20 equipos el margen de error es de unos ±0,3, así que diferencias de 0,05 no significan nada. Estabilidad = correlación entre jornadas pares e impares. Field tilt = % del tiempo con balón en el último tercio.</span></p>
  <div class="scroll"><table class="stack" id="vtab"></table></div></details>
 </div></section>
 </main>
 
 <footer><div class="wrap">
- <p>Datos: eventos y xG de LaLiga 2025/26, 380 partidos. Análisis: Daniel Alonso Curiel.</p>
- <p style="margin:0">Método: segmentos de posesión con balón en juego (huecos ≤ 10 s), tipos según la posición del balón y lo que pasa en los 10 s siguientes, pesos = xG neto medio por tipo. Penaltis excluidos.</p>
+ <p><span data-i18n="foot1">Datos: eventos y xG de LaLiga 2025/26, 380 partidos. Análisis: Daniel Alonso Curiel.</span></p>
+ <p style="margin:0"><span data-i18n="foot2">Método: segmentos de posesión con balón en juego (huecos ≤ 10 s), tipos según la posición del balón y lo que pasa en los 10 s siguientes, pesos = xG neto medio por tipo. Penaltis excluidos.</span></p>
 </div></footer>
 <div class="tip" id="tip"></div>
 
 <script>
 {
+const I18N_EN={"h1": "How each team uses the ball, and what every second is worth", "lead1": "Not all time on the ball is worth the same. Having it near the opponent's box creates chances; losing it near your own goal gives them away. Here you can see how each LaLiga 2025/26 team splits its possession and what it is worth.", "clickteam": "Click a team to see its profile, value map and matches.", "sortby": "Sort by:", "opphalf": "Opponent half", "tDef": "Defensive", "tGes": "Circulation", "vps": "Value per second", "h2w": "What each type of possession is worth", "leadw": "We measure what usually happens in the 10 seconds after each moment on the ball: how many chances you create and how many you concede. Time near the box is worth 100; losing the ball in your own half is worth less than nothing.", "how": "How it is calculated", "hownote": "Weight of each type = xG for minus xG against (no penalties) in the next 10 s, time-weighted average, scaled so that Threat = 100. In grey, the weights of the original idea (0/20/40/70/100), set by eye.", "orig": "Original idea", "learned": "Learned from xG (90% CI)", "wnote": "The weights come out almost identical in the first and second half of the season. In brackets, the margin of error (90% interval, resampling matches).", "whattype": "What each type means", "team": "Team", "where": "Where it has the ball, and where it pays off", "ptime": "% of time", "pval": "% of value", "attack": "Attacking left to right. Tap a zone for details.", "split": "How it splits its time on the ball", "bymd": "Matchday by matchday", "pv": "Value possession", "poss": "Possession %", "tappoint": "Tap a point to open the match.", "h2pv": "Value possession: all of this in one number", "sort": "Sort:", "pts": "Points", "gap": "Gap", "h2m": "Match explorer", "md": "Matchday", "match": "Match", "who15": "Who was in control in each 15 minutes", "tlnote": "Share of possession value for each team in each period. Empty if there were less than 2 minutes of ball in play.", "h2v": "Does it work? The good, the bad and what we don't know", "leadv": "A new metric has to prove it adds something. This is what comes out when you compare it with what already exists.", "seetab": "See the technical table", "tabnote": "Pearson correlations across the 20 teams. With 20 teams the margin of error is about ±0.3, so differences of 0.05 mean nothing. Stability = correlation between even and odd matchdays. Field tilt = % of time on the ball in the final third.", "foot1": "Data: LaLiga 2025/26 events and xG, 380 matches. Analysis: Daniel Alonso Curiel.", "foot2": "Method: possession segments with the ball in play (gaps ≤ 10 s), types based on ball position and what happens in the next 10 s, weights = mean net xG per type. Penalties excluded."};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const f1=v=>v==null?'–':v.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
-const f2=v=>v==null?'–':v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
+let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'es';
+const L=(es,en)=>lang==='en'?en:es;
+const LOC=()=>lang==='en'?'en-GB':'es-ES';
+const TN={Defensiva:'Defensive',Gestión:'Circulation',Construcción:'Build-up',Territorial:'Territorial',Amenaza:'Threat'};
+const tn=t=>lang==='en'?(TN[t]||t):t;
+const ord=n=>{if(lang!=='en')return n+'º';const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+const ML={possession_pct:'Possession %',field_tilt:'Field tilt',pvalor_pesos_fijos:'Value possession, fixed weights',pvalor:'Value possession (xG weights)',pvalor_continuo:'Value possession (continuous)',pvalor_calidad:'Value per second',xg_share:'xG %'};
+const I18N_ES={};
+function applyStatic(){
+ document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(!(k in I18N_ES))I18N_ES[k]=el.textContent;el.textContent=lang==='en'?I18N_EN[k]:I18N_ES[k]});
+ document.documentElement.lang=lang;
+ document.title=L('Posesión de valor · LaLiga 2025/26','Value possession · LaLiga 2025/26');
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+}
+const f1=v=>v==null?'–':v.toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>v==null?'–':v.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2});
 const TC=['var(--t0)','var(--t1)','var(--t2)','var(--t3)','var(--t4)'];
+const DEFS_EN={Defensiva:'in your own half, and you lose it within 10 seconds without progressing.',Gestión:'in your own half, you move it without progressing and without losing it.',Construcción:'in your own half, progressing at least 10 metres.',Territorial:'in the opponent\'s half, but far from the box.',Amenaza:'near the opponent\'s box and central: where shots happen.'};
 const DEFS={Defensiva:'en tu campo, y lo pierdes en menos de 10 segundos sin avanzar.',Gestión:'en tu campo, lo mueves sin avanzar y sin perderlo.',Construcción:'en tu campo, avanzando al menos 10 metros.',Territorial:'en campo rival, pero lejos del área.',Amenaza:'cerca del área rival y por el centro: donde se remata.'};
 const tip=$('#tip');
 const showTip=(e,h)=>{tip.innerHTML=h;tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-250);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'};
@@ -255,43 +279,52 @@ const hideTip=()=>tip.style.display='none';
 let D,T,byName,matchById,sortKey='pv',pKey='up',team,zMode='v';
 
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;T=d.teams;byName=Object.fromEntries(T.map(t=>[t.name,t]));
- matchById=Object.fromEntries(d.matches.map(m=>[m.id,m]));init()}).catch(()=>{$('#prows').textContent='No se pudieron cargar los datos.'});
+ matchById=Object.fromEntries(d.matches.map(m=>[m.id,m]));init()}).catch(()=>{$('#prows').textContent=L('No se pudieron cargar los datos.','The data could not be loaded.')});
+applyStatic();
 
 function init(){
- const ath=byName['Athletic Club'];
- const W=D.diag.weights,bt=D.diag.by_type,tot=D.types.reduce((x,t)=>x+bt[t].time*W[t],0);
- const vs=t=>bt[t].time*W[t]/tot*100;
- const am=[...T].sort((a,b)=>b.sh[4]-a.sh[4])[0];
- $('#kpis').innerHTML=[
-  [f1(W['Defensiva']),'Lo que vale perder el balón en tu campo: resta (cerca del área rival vale 100)'],
-  [f1(bt['Gestión'].time)+' %','del tiempo con balón se pasa atrás sin avanzar, y casi no vale nada'],
-  [f1(vs('Amenaza'))+' %','del valor sale de solo el '+f1(bt['Amenaza'].time)+' % del tiempo: el que se juega cerca del área'],
-  [f1(am.sh[4])+' %',`del tiempo del ${esc(am.name)} es cerca del área rival, el que más de la liga (media ${f1(bt['Amenaza'].time)} %)`]
- ].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
- $('#hLeg').innerHTML=D.types.map((t,i)=>`<span><i class="sq" style="background:${TC[i]}"></i>${t}</span>`).join('');
- if(ath)$('#pvLead').textContent=`La posesión clásica cuenta minutos. La posesión de valor cuenta lo que valen: qué parte del valor de la posesión de un partido es tuya. 50 es empate. El Athletic tiene el ${f1(ath.poss)} % del balón, pero el ${f1(ath.pv)} % de posesión de valor, porque su balón vive en campo rival.`;
+ document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{if(b.dataset.l===lang)return;lang=b.dataset.l;const u=new URL(location.href);if(lang==='en')u.searchParams.set('lang','en');else u.searchParams.delete('lang');history.replaceState(null,'',u);renderAll()});
  document.querySelectorAll('#pvalor .board button').forEach(b=>b.onclick=()=>{sortKey=b.dataset.s;document.querySelectorAll('#pvalor .board button').forEach(x=>x.setAttribute('aria-pressed',x===b));board()});
  document.querySelectorAll('header .board button').forEach(b=>b.onclick=()=>{pKey=b.dataset.s;document.querySelectorAll('header .board button').forEach(x=>x.setAttribute('aria-pressed',x===b));profiles()});
  $('#teamSel').innerHTML=[...T].sort((a,b)=>a.name.localeCompare(b.name,'es')).map(t=>`<option>${esc(t.name)}</option>`).join('');
  $('#teamSel').onchange=e=>setTeam(e.target.value,true);
  $('#zT').onclick=()=>{zMode='t';zBtns();pitch()};$('#zV').onclick=()=>{zMode='v';zBtns();pitch()};
- const mds=[...new Set(D.matches.map(m=>m.md))];
- $('#mdSel').innerHTML=mds.map(m=>`<option value="${m}">Jornada ${m}</option>`).join('');
  $('#mdSel').onchange=e=>{fillMatches(+e.target.value);showMatch(+$('#mSel').value)};
  $('#mSel').onchange=e=>showMatch(+e.target.value);
- profiles();weights();typePitch();board();validation();
- setTeam('Athletic Club',false);
  new ResizeObserver(()=>{if(team)series()}).observe($('#series'));
+ renderAll();
+}
+
+function renderAll(){
+ applyStatic();
+ const ath=byName['Athletic Club'];
+ const W=D.diag.weights,bt=D.diag.by_type,tot=D.types.reduce((x,t)=>x+bt[t].time*W[t],0);
+ const vs=t=>bt[t].time*W[t]/tot*100;
+ const am=[...T].sort((a,b)=>b.sh[4]-a.sh[4])[0];
+ $('#kpis').innerHTML=[
+  [f1(W['Defensiva']),L('Lo que vale perder el balón en tu campo: resta (cerca del área rival vale 100)','What losing the ball in your own half is worth: it subtracts (near the opponent\'s box = 100)')],
+  [f1(bt['Gestión'].time)+' %',L('del tiempo con balón se pasa atrás sin avanzar, y casi no vale nada','of time on the ball is spent moving it without progressing, and it is worth almost nothing')],
+  [f1(vs('Amenaza'))+' %',L('del valor sale de solo el '+f1(bt['Amenaza'].time)+' % del tiempo: el que se juega cerca del área','of the value comes from just '+f1(bt['Amenaza'].time)+' % of the time: the time played near the box')],
+  [f1(am.sh[4])+' %',L(`del tiempo del ${esc(am.name)} es cerca del área rival, el que más de la liga (media ${f1(bt['Amenaza'].time)} %)`,`of ${esc(am.name)}'s time is near the opponent's box, the most in the league (average ${f1(bt['Amenaza'].time)} %)`)]
+ ].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+ $('#hLeg').innerHTML=D.types.map((t,i)=>`<span><i class="sq" style="background:${TC[i]}"></i>${tn(t)}</span>`).join('');
+ if(ath)$('#pvLead').textContent=L(`La posesión clásica cuenta minutos. La posesión de valor cuenta lo que valen: qué parte del valor de la posesión de un partido es tuya. 50 es empate. El Athletic tiene el ${f1(ath.poss)} % del balón, pero el ${f1(ath.pv)} % de posesión de valor, porque su balón vive en campo rival.`,`Classic possession counts minutes. Value possession counts what they are worth: the share of a match's possession value that is yours. 50 is even. Athletic have ${f1(ath.poss)} % of the ball but ${f1(ath.pv)} % value possession, because their ball lives in the opponent's half.`);
+ const curM=+$('#mSel').value||null;
+ const mds=[...new Set(D.matches.map(m=>m.md))];
+ $('#mdSel').innerHTML=mds.map(m=>`<option value="${m}">${L('Jornada','Matchday')} ${m}</option>`).join('');
+ profiles();weights();typePitch();board();validation();
+ setTeam(team?team.name:'Athletic Club',false);
+ if(curM&&matchById[curM])openMatch(curM);
 }
 
 function profiles(){
- const K={up:[t=>t.sh[3]+t.sh[4],'% en campo rival'],def:[t=>t.sh[0],'% Defensiva'],ges:[t=>t.sh[1],'% Gestión'],q:[t=>t.q,'valor por segundo']}[pKey];
+ const K={up:[t=>t.sh[3]+t.sh[4],L('% en campo rival','% in opponent half')],def:[t=>t.sh[0],'% '+tn('Defensiva')],ges:[t=>t.sh[1],'% '+tn('Gestión')],q:[t=>t.q,L('valor por segundo','value per second')]}[pKey];
  const rows=[...T].sort((a,b)=>K[0](b)-K[0](a));
  $('#prows').innerHTML=rows.map(t=>`<div class="row prow${team&&t.name===team.name?' sel':''}" role="listitem" tabindex="0" data-t="${esc(t.name)}" aria-label="${esc(t.name)}: ${K[1]} ${f1(K[0](t))}">
   <span class="nm">${esc(t.name)}</span><span class="stackbar" style="height:18px;margin:0">${t.sh.map((x,i)=>`<div style="width:${x}%;background:${TC[i]}"></div>`).join('')}</span><span class="v">${f1(K[0](t))}</span></div>`).join('');
  document.querySelectorAll('.prow').forEach(r=>{const go=()=>{setTeam(r.dataset.t,true);$('#equipo').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
   r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
-  r.onmousemove=e=>{const t=byName[r.dataset.t];showTip(e,`<b>${esc(t.name)}</b><br>${D.types.map((x,i)=>`${x} ${f1(t.sh[i])} %`).join('<br>')}<br>Valor por segundo ${f1(t.q)} · Posesión de valor ${f1(t.pv)}`)};r.onmouseleave=hideTip});
+  r.onmousemove=e=>{const t=byName[r.dataset.t];showTip(e,`<b>${esc(t.name)}</b><br>${D.types.map((x,i)=>`${tn(x)} ${f1(t.sh[i])} %`).join('<br>')}<br>${L('Valor por segundo','Value per second')} ${f1(t.q)} · ${L('Posesión de valor','Value possession')} ${f1(t.pv)}`)};r.onmouseleave=hideTip});
 }
 
 function board(){
@@ -299,40 +332,40 @@ function board(){
  const rows=[...T].sort((a,b)=>k(a)-k(b));
  const lo=35,hi=75,p=v=>(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*100;
  $('#rows').innerHTML=rows.map(t=>{const a=p(t.poss),b=p(t.pv);
-  return `<div class="row${team&&t.name===team.name?' sel':''}" role="listitem" tabindex="0" data-t="${esc(t.name)}" aria-label="${esc(t.name)}: posesión ${f1(t.poss)} %, posesión de valor ${f1(t.pv)}">
+  return `<div class="row${team&&t.name===team.name?' sel':''}" role="listitem" tabindex="0" data-t="${esc(t.name)}" aria-label="${esc(t.name)}: ${L('posesión','possession')} ${f1(t.poss)} %, ${L('posesión de valor','value possession')} ${f1(t.pv)}">
   <span class="nm">${esc(t.name)}</span><span class="tr"><span class="mid" style="left:${p(50)}%"></span><span class="ln" style="left:${Math.min(a,b)}%;width:${Math.abs(b-a)}%"></span><span class="pd" style="left:${a}%"></span><span class="id" style="left:${b}%"></span></span><span class="v">${f1(t.pv)}</span></div>`}).join('');
  $('#axis').innerHTML=`<i></i><div>${[40,50,60,70].map(v=>`<span style="left:${p(v)}%">${v}</span>`).join('')}</div><i></i>`;
  document.querySelectorAll('#rows .row').forEach(r=>{const go=()=>{setTeam(r.dataset.t,true);$('#equipo').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
   r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
-  r.onmousemove=e=>{const t=byName[r.dataset.t];showTip(e,`<b>${esc(t.name)}</b><br>Posesión ${f1(t.poss)} % · Posesión de valor ${f1(t.pv)}<br>% de xG ${f1(t.xgs)} · ${t.pts} puntos`)};r.onmouseleave=hideTip});
+  r.onmousemove=e=>{const t=byName[r.dataset.t];showTip(e,`<b>${esc(t.name)}</b><br>${L('Posesión','Possession')} ${f1(t.poss)} % · ${L('Posesión de valor','Value possession')} ${f1(t.pv)}<br>${L('% de xG','xG %')} ${f1(t.xgs)} · ${t.pts} ${L('puntos','points')}`)};r.onmouseleave=hideTip});
 }
 
 function weights(){
  const W=D.diag.weights,CI=D.diag.weights_ci,O=D.diag.weights_orig;
  const lo=-20,hi=105,p=v=>(v-lo)/(hi-lo)*100,z=p(0);
  $('#weights').innerHTML=D.types.map(t=>{const w=W[t],neg=w<0;
-  return `<div class="wrow"><span class="t">${t}</span><div class="wbar"><span class="z" style="left:${z}%"></span>
+  return `<div class="wrow"><span class="t">${tn(t)}</span><div class="wbar"><span class="z" style="left:${z}%"></span>
   <span class="o" style="left:${z}%;width:${p(O[t])-z}%"></span>
   <span class="l${neg?' neg':''}" style="left:${neg?p(w):z}%;width:${Math.abs(p(w)-z)}%"></span>
-  <small style="left:calc(${neg?z:p(w)}% + 6px)">${f1(w)}${t==='Amenaza'?'':' ['+f1(CI[t][0])+' a '+f1(CI[t][1])+']'}</small></div></div>`}).join('');
+  <small style="left:calc(${neg?z:p(w)}% + 6px)">${f1(w)}${t==='Amenaza'?'':' ['+f1(CI[t][0])+L(' a ',' to ')+f1(CI[t][1])+']'}</small></div></div>`}).join('');
 }
 
 function typePitch(){
- const L='stroke="#fff" stroke-width=".5" fill="none"';
+ const LS='stroke="#fff" stroke-width=".5" fill="none"';
  $('#typepitch').innerHTML=`<rect x="0" y="0" width="105" height="68" fill="var(--pitch)"/>
  <rect x="0" y="0" width="52.5" height="68" fill="var(--t2)" opacity=".55"/>
  <rect x="52.5" y="0" width="52.5" height="68" fill="var(--t3)" opacity=".75"/>
  <rect x="80" y="13.84" width="25" height="40.32" fill="var(--t4)"/>
- <rect x="0" y="0" width="105" height="68" ${L}/><line x1="52.5" y1="0" x2="52.5" y2="68" ${L}/><circle cx="52.5" cy="34" r="9.15" ${L}/>
- <rect x="88.5" y="13.84" width="16.5" height="40.32" ${L}/><rect x="0" y="13.84" width="16.5" height="40.32" ${L}/>
- <text x="26" y="31" fill="#fff" font-size="4.2" text-anchor="middle">Campo propio</text>
- <text x="26" y="37" fill="#fff" font-size="3" text-anchor="middle">Defensiva · Gestión · Construcción</text>
- <text x="66" y="8" fill="#fff" font-size="4.2" text-anchor="middle">Territorial</text>
- <text x="92.5" y="35.5" fill="#fff" font-size="4.2" text-anchor="middle">Amenaza</text>
+ <rect x="0" y="0" width="105" height="68" ${LS}/><line x1="52.5" y1="0" x2="52.5" y2="68" ${LS}/><circle cx="52.5" cy="34" r="9.15" ${LS}/>
+ <rect x="88.5" y="13.84" width="16.5" height="40.32" ${LS}/><rect x="0" y="13.84" width="16.5" height="40.32" ${LS}/>
+ <text x="26" y="31" fill="#fff" font-size="4.2" text-anchor="middle">${L('Campo propio','Own half')}</text>
+ <text x="26" y="37" fill="#fff" font-size="${lang==='en'?2.6:3}" text-anchor="middle">${['Defensiva','Gestión','Construcción'].map(tn).join(' · ')}</text>
+ <text x="66" y="8" fill="#fff" font-size="4.2" text-anchor="middle">${tn('Territorial')}</text>
+ <text x="92.5" y="35.5" fill="#fff" font-size="4.2" text-anchor="middle">${tn('Amenaza')}</text>
  <path d="M44 60 L60 60" stroke="#fff" stroke-width=".7" marker-end="url(#ar)"/><defs><marker id="ar" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4z" fill="#fff"/></marker></defs>
- <text x="62" y="61" fill="#fff" font-size="3">ataque</text>`;
+ <text x="62" y="61" fill="#fff" font-size="3">${L('ataque','attack')}</text>`;
  const bt=D.diag.by_type;
- $('#typedefs').innerHTML=D.types.map((t,i)=>`<div style="margin:6px 0"><i class="sq" style="background:${TC[i]}"></i><b>${t}</b>: ${DEFS[t]} ${f1(bt[t].time)} % del tiempo.</div>`).join('');
+ $('#typedefs').innerHTML=D.types.map((t,i)=>`<div style="margin:6px 0"><i class="sq" style="background:${TC[i]}"></i><b>${tn(t)}</b>: ${(lang==='en'?DEFS_EN:DEFS)[t]} ${f1(bt[t].time)} % ${L('del tiempo','of the time')}.</div>`).join('');
 }
 
 function zBtns(){$('#zT').setAttribute('aria-pressed',zMode==='t');$('#zV').setAttribute('aria-pressed',zMode==='v')}
@@ -344,8 +377,9 @@ function setTeam(name,fromUser){
  $('#tTitle').textContent=team.name;
  const gap=team.pv-team.poss;
  const bt=D.diag.by_type,up=team.sh[3]+team.sh[4],lgUp=bt['Territorial'].time+bt['Amenaza'].time,rq=[...T].sort((a,b)=>b.q-a.q).indexOf(team)+1;
- $('#tLead').textContent=`Pasa el ${f1(up)} % de su tiempo con balón en campo rival (media de la liga: ${f1(lgUp)} %) y pierde el balón atrás el ${f1(team.sh[0])} % del tiempo (media: ${f1(bt['Defensiva'].time)} %). Es el ${rq}º que más saca de cada segundo con balón. ${Math.abs(gap)<1.5?'Su balón vale más o menos lo que dura.':gap>0?`Su balón vale más de lo que dura: ${rp}º en posesión, pero ${rk}º en posesión de valor.`:`Su balón vale menos de lo que dura: ${rp}º en posesión, pero ${rk}º en posesión de valor.`}`;
- $('#tCards').innerHTML=[['Valor de cada segundo con balón (cerca del área = 100)',f1(team.q),1],['Posesión de valor',f1(team.pv)],['Posesión %',f1(team.poss)],['% de xG',f1(team.xgs)],['Puntos',team.pts],['Goles',`${team.gf}-${team.ga}`]]
+ $('#tLead').textContent=lang==='en'?`Spends ${f1(up)} % of its time on the ball in the opponent's half (league average: ${f1(lgUp)} %) and loses the ball deep ${f1(team.sh[0])} % of the time (average: ${f1(bt['Defensiva'].time)} %). It is ${ord(rq)} in value per second on the ball. ${Math.abs(gap)<1.5?'Its ball is worth about as much as it lasts.':gap>0?`Its ball is worth more than it lasts: ${ord(rp)} in possession, but ${ord(rk)} in value possession.`:`Its ball is worth less than it lasts: ${ord(rp)} in possession, but ${ord(rk)} in value possession.`}`
+  :`Pasa el ${f1(up)} % de su tiempo con balón en campo rival (media de la liga: ${f1(lgUp)} %) y pierde el balón atrás el ${f1(team.sh[0])} % del tiempo (media: ${f1(bt['Defensiva'].time)} %). Es el ${rq}º que más saca de cada segundo con balón. ${Math.abs(gap)<1.5?'Su balón vale más o menos lo que dura.':gap>0?`Su balón vale más de lo que dura: ${rp}º en posesión, pero ${rk}º en posesión de valor.`:`Su balón vale menos de lo que dura: ${rp}º en posesión, pero ${rk}º en posesión de valor.`}`;
+ $('#tCards').innerHTML=[[L('Valor de cada segundo con balón (cerca del área = 100)','Value of each second on the ball (near the box = 100)'),f1(team.q),1],[L('Posesión de valor','Value possession'),f1(team.pv)],[L('Posesión %','Possession %'),f1(team.poss)],[L('% de xG','xG %'),f1(team.xgs)],[L('Puntos','Points'),team.pts],[L('Goles','Goals'),`${team.gf}-${team.ga}`]]
   .map(c=>`<div class="card${c[2]?' hl':''}"><b>${c[1]}</b><span>${c[0]}</span></div>`).join('');
  pitch();stack();series();
  const last=team.md[team.md.length-1];
@@ -355,36 +389,36 @@ function setTeam(name,fromUser){
 function pitch(){
  const [XB,YB]=D.grid,cw=105/XB,ch=68/YB,k=zMode==='t'?2:3;
  const z=team.zones,mx=Math.max(...z.map(c=>c[k]));
- const L='stroke="#fff" stroke-width=".45" fill="none"';
+ const LS='stroke="#fff" stroke-width=".45" fill="none"';
  const cells=z.map(c=>{const v=c[k],o=(v/mx)*0.92;
   return `<rect class="zc" x="${c[0]*cw}" y="${(YB-1-c[1])*ch}" width="${cw}" height="${ch}" fill="var(--acc)" fill-opacity="${o.toFixed(3)}" data-c="${c.join(',')}"/>
   <text x="${c[0]*cw+cw/2}" y="${(YB-1-c[1])*ch+ch/2+1.3}" fill="#fff" font-size="3.6" text-anchor="middle" pointer-events="none">${Math.round(v)}%</text>`}).join('');
  $('#pitch').innerHTML=`<rect x="-2" y="-2" width="109" height="72" fill="var(--pitch)" rx="2"/>${cells}
- <rect x="0" y="0" width="105" height="68" ${L}/><line x1="52.5" y1="0" x2="52.5" y2="68" ${L}/><circle cx="52.5" cy="34" r="9.15" ${L}/>
- <rect x="88.5" y="13.84" width="16.5" height="40.32" ${L}/><rect x="0" y="13.84" width="16.5" height="40.32" ${L}/>`;
- document.querySelectorAll('.zc').forEach(r=>{const h=e=>{const c=r.dataset.c.split(',').map(Number);showTip(e,`${f1(c[2])} % del tiempo con balón<br>${f1(c[3])} % del valor generado<br>Tipo más frecuente: ${D.types[c[4]]}`)};r.onmousemove=h;r.onclick=h;r.onmouseleave=hideTip});
+ <rect x="0" y="0" width="105" height="68" ${LS}/><line x1="52.5" y1="0" x2="52.5" y2="68" ${LS}/><circle cx="52.5" cy="34" r="9.15" ${LS}/>
+ <rect x="88.5" y="13.84" width="16.5" height="40.32" ${LS}/><rect x="0" y="13.84" width="16.5" height="40.32" ${LS}/>`;
+ document.querySelectorAll('.zc').forEach(r=>{const h=e=>{const c=r.dataset.c.split(',').map(Number);showTip(e,lang==='en'?`${f1(c[2])} % of time on the ball<br>${f1(c[3])} % of value generated<br>Most frequent type: ${tn(D.types[c[4]])}`:`${f1(c[2])} % del tiempo con balón<br>${f1(c[3])} % del valor generado<br>Tipo más frecuente: ${D.types[c[4]]}`)};r.onmousemove=h;r.onclick=h;r.onmouseleave=hideTip});
 }
 
 function stack(){
  const lg=D.types.map(t=>D.diag.by_type[t].time);
- $('#tLeg').innerHTML=D.types.map((t,i)=>`<span><i class="sq" style="background:${TC[i]}"></i>${t}</span>`).join('');
- const bar=(lab,v)=>`<div class="sbl"><span>${lab}</span><div class="stackbar">${v.map((x,i)=>`<div style="width:${x}%;background:${TC[i]}" title="${D.types[i]}: ${f1(x)} %"></div>`).join('')}</div></div>`;
- $('#tStack').innerHTML=bar('Equipo',team.sh)+bar('Liga',lg)+
-  `<p class="note" style="margin-top:6px">${D.types.map((t,i)=>`${t} ${f1(team.sh[i])} % (liga ${f1(lg[i])})`).join(' · ')}</p>`;
+ $('#tLeg').innerHTML=D.types.map((t,i)=>`<span><i class="sq" style="background:${TC[i]}"></i>${tn(t)}</span>`).join('');
+ const bar=(lab,v)=>`<div class="sbl"><span>${lab}</span><div class="stackbar">${v.map((x,i)=>`<div style="width:${x}%;background:${TC[i]}" title="${tn(D.types[i])}: ${f1(x)} %"></div>`).join('')}</div></div>`;
+ $('#tStack').innerHTML=bar(L('Equipo','Team'),team.sh)+bar(L('Liga','League'),lg)+
+  `<p class="note" style="margin-top:6px">${D.types.map((t,i)=>`${tn(t)} ${f1(team.sh[i])} % (${L('liga','league')} ${f1(lg[i])})`).join(' · ')}</p>`;
 }
 
 function series(){
- const svg=$('#series'),W=svg.clientWidth||600,H=230,m={l:30,r:10,t:10,b:24};
+ const svg=$('#series'),W=svg.clientWidth||600,H=230,m={l:30,r:18,t:10,b:24};
  const x=d=>m.l+(d-1)/37*(W-m.l-m.r),y=v=>m.t+(1-(v-10)/80)*(H-m.t-m.b);
  const md=team.md,line=i=>md.map((d,j)=>`${j?'L':'M'}${x(d[0]).toFixed(1)},${y(d[i]).toFixed(1)}`).join('');
  const grid=[20,50,80].map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${v===50?'stroke-dasharray="3 3" stroke="var(--ink2)"':''}/><text x="${m.l-6}" y="${y(v)+4}" font-size="12" text-anchor="end" fill="var(--ink2)">${v}</text>`).join('');
- const xt=[1,10,19,28,38].map(d=>`<text x="${x(d)}" y="${H-6}" font-size="12" text-anchor="middle" fill="var(--ink2)">J${d}</text>`).join('');
+ const xt=[1,10,19,28,38].map(d=>`<text x="${x(d)}" y="${H-6}" font-size="12" text-anchor="middle" fill="var(--ink2)">${L('J','MD')}${d}</text>`).join('');
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
  svg.innerHTML=grid+xt+`<path d="${line(2)}" fill="none" stroke="var(--grey)" stroke-width="2"/><path d="${line(1)}" fill="none" stroke="var(--acc)" stroke-width="2"/>`+
   md.map(d=>`<circle cx="${x(d[0])}" cy="${y(d[1])}" r="4.5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>`).join('')+
   md.map(d=>`<rect class="hit" x="${x(d[0])-W/80}" y="${m.t}" width="${W/40}" height="${H-m.t-m.b}" fill="transparent" data-g="${d[4]}" style="cursor:pointer"/>`).join('');
  svg.querySelectorAll('.hit').forEach(r=>{const g=+r.dataset.g,mm=matchById[g],d=md.find(q=>q[4]===g);
-  r.onmousemove=e=>showTip(e,`J${mm.md} · ${esc(mm.home)} ${mm.hs}-${mm.as} ${esc(mm.away)}<br>Posesión de valor ${f1(d[1])} · Posesión ${f1(d[2])} % · % xG ${f1(d[3])}`);
+  r.onmousemove=e=>showTip(e,`${L('J','MD')}${mm.md} · ${esc(mm.home)} ${mm.hs}-${mm.as} ${esc(mm.away)}<br>${L('Posesión de valor','Value possession')} ${f1(d[1])} · ${L('Posesión','Possession')} ${f1(d[2])} % · ${L('% xG','xG %')} ${f1(d[3])}`);
   r.onmouseleave=hideTip;r.onclick=()=>{hideTip();openMatch(g);$('#partido').scrollIntoView({behavior:'smooth'})}});
 }
 
@@ -398,11 +432,11 @@ function openMatch(id){const m=matchById[id];$('#mdSel').value=m.md;fillMatches(
 function showMatch(id){
  const m=matchById[id];if(!m)return;
  $('#score').innerHTML=`<div class="tm" style="color:var(--home)">${esc(m.home)}</div><div class="res">${m.hs} – ${m.as}</div><div class="tm a" style="color:var(--away)">${esc(m.away)}</div>`;
- const rows=[['Posesión de valor','pv',f1,100],['Posesión %','poss',f1,100],['xG (sin penaltis)','xg',f2,null],['Tiros','shots',v=>v,null],['Field tilt','ft',f1,100]];
+ const rows=[[L('Posesión de valor','Value possession'),'pv',f1,100],[L('Posesión %','Possession %'),'poss',f1,100],[L('xG (sin penaltis)','xG (no penalties)'),'xg',f2,null],[L('Tiros','Shots'),'shots',v=>v,null],['Field tilt','ft',f1,100]];
  $('#cmp').innerHTML=rows.map(([lab,k,fmt])=>{const a=m.h[k],b=m.a[k],s=(a+b)||1;
   return `<div class="cmp"><span class="n">${fmt(a)}</span><div class="bl"><div style="width:${a/s*100}%;background:var(--home)"></div></div><span class="c">${lab}</span><div class="br"><div style="width:${b/s*100}%;background:var(--away)"></div></div><span class="n r">${fmt(b)}</span></div>`}).join('')+
-  `<h3 style="margin-top:18px">Tipo de posesión (% de su tiempo con balón)</h3>`+
-  D.types.map((t,i)=>{const a=m.h.sh[i],b=m.a.sh[i];return `<div class="cmp"><span class="n">${f1(a)}</span><div class="bl"><div style="width:${a}%;background:var(--home);opacity:.85"></div></div><span class="c">${t}</span><div class="br"><div style="width:${b}%;background:var(--away);opacity:.85"></div></div><span class="n r">${f1(b)}</span></div>`}).join('');
+  `<h3 style="margin-top:18px">${L('Tipo de posesión (% de su tiempo con balón)','Possession type (% of its time on the ball)')}</h3>`+
+  D.types.map((t,i)=>{const a=m.h.sh[i],b=m.a.sh[i];return `<div class="cmp"><span class="n">${f1(a)}</span><div class="bl"><div style="width:${a}%;background:var(--home);opacity:.85"></div></div><span class="c">${tn(t)}</span><div class="br"><div style="width:${b}%;background:var(--away);opacity:.85"></div></div><span class="n r">${f1(b)}</span></div>`}).join('');
  $('#tlLeg').innerHTML=`<span><i class="sq" style="background:var(--home)"></i>${esc(m.home)}</span><span><i class="sq" style="background:var(--away)"></i>${esc(m.away)}</span>`;
  const B=D.block_min;
  $('#tl').innerHTML=m.tl.map((v,i)=>`<div class="tl"><span>${i*B}-${(i+1)*B}'</span><div class="b">${v==null?'':`<div style="width:${v}%;background:var(--home)" title="${esc(m.home)} ${f1(v)}"></div><div style="width:${100-v}%;background:var(--away)" title="${esc(m.away)} ${f1(100-v)}"></div>`}</div></div>`).join('');
@@ -410,11 +444,18 @@ function showMatch(id){
 
 function validation(){
  const M=D.diag.metrics,keys=['possession_pct','field_tilt','pvalor_pesos_fijos','pvalor','pvalor_continuo','pvalor_calidad','xg_share'];
- const cols=[['r_puntos','r con puntos'],['r_dif_xg','r con dif. de xG'],['fiabilidad','Estabilidad'],['pred_puntos','1ª vuelta → puntos 2ª'],['pred_pct_xg','1ª vuelta → % xG 2ª'],['r_field_tilt','r con field tilt']];
- $('#vtab').innerHTML=`<thead><tr><th>Métrica</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>`+
-  keys.filter(k=>M[k]).map(k=>`<tr class="${k==='pvalor'?'me':''}"><td>${esc(M[k].label)}</td>${cols.map(c=>`<td>${f2(M[k][c[0]])}</td>`).join('')}</tr>`).join('')+'</tbody>';
+ const cols=lang==='en'?[['r_puntos','r with points'],['r_dif_xg','r with xG diff.'],['fiabilidad','Stability'],['pred_puntos','1st half → 2nd-half points'],['pred_pct_xg','1st half → 2nd-half xG %'],['r_field_tilt','r with field tilt']]:[['r_puntos','r con puntos'],['r_dif_xg','r con dif. de xG'],['fiabilidad','Estabilidad'],['pred_puntos','1ª vuelta → puntos 2ª'],['pred_pct_xg','1ª vuelta → % xG 2ª'],['r_field_tilt','r con field tilt']];
+ $('#vtab').innerHTML=`<thead><tr><th>${L('Métrica','Metric')}</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>`+
+  keys.filter(k=>M[k]).map(k=>`<tr class="${k==='pvalor'?'me':''}"><td>${esc(lang==='en'?(ML[k]||M[k].label):M[k].label)}</td>${cols.map(c=>`<td>${f2(M[k][c[0]])}</td>`).join('')}</tr>`).join('')+'</tbody>';
  const vi=byName['Villarreal'],tr=D.diag.tracking;
- const F=[
+ const F=lang==='en'?[
+  [f2(M.pvalor.fiabilidad),'It is reliable','Split the season in two and it ranks the teams almost the same in both halves. xG % much less so ('+f2(M.xg_share.fiabilidad)+'), because it depends on few shots.'],
+  [f2(M.pvalor.pred_puntos),'It anticipates the second half','First-half value possession predicts second-half points as well as xG or possession. With only 20 teams, you cannot say it is better.'],
+  [f2(M.pvalor.r_field_tilt),'It resembles something that already exists','In the season table, value possession is almost the same as field tilt (how much time each team spends in the final third). What is new is the split by type, the fact that losing the ball deep subtracts, and the match-by-match reading.'],
+  [f2(M.pvalor_pesos_fijos.r_puntos),'The index matters less than the split','With weights set by eye, the ranking barely changes. The real weights matter to know where each team\'s value lies.'],
+  [vi?f1(vi.pv):'–','It does not measure efficiency','Villarreal earned 72 points with low value possession: they rarely have the ball near the box, but when they get there they do damage very fast. It measures who dominates, not who wins.'],
+  [tr['r2_block_height_balon']!=null?f1(tr['r2_block_height_balon'])+' %':'–','Pressure is not visible in this data','With position data for every player, the ball zone explains '+f1(tr['r2_block_height_balon'])+' % of where the opposing defence sits. But pressure on the ball carrier cannot be inferred from on-ball actions alone. That is why Defensive possession is defined by losing the ball.']
+ ]:[
   [f2(M.pvalor.fiabilidad),'Es fiable','Si partes la temporada en dos, ordena a los equipos casi igual en las dos mitades. El % de xG, mucho menos ('+f2(M.xg_share.fiabilidad)+'), porque depende de pocos tiros.'],
   [f2(M.pvalor.pred_puntos),'Anticipa la segunda vuelta','La posesión de valor de la primera vuelta anticipa los puntos de la segunda tan bien como el xG o la posesión. Con solo 20 equipos, no se puede decir que sea mejor.'],
   [f2(M.pvalor.r_field_tilt),'Se parece a algo que ya existe','En la clasificación de temporada, la posesión de valor es casi igual al field tilt (cuánto tiempo pasa cada equipo en el último tercio). Lo nuevo es el reparto por tipos, que perder el balón atrás reste y la lectura partido a partido.'],

@@ -6,7 +6,7 @@ Hallazgos principales: perder el bal贸n en campo propio **resta** valor (peso 鈭
 
 ![Posesi贸n de valor LaLiga 2025/26](outputs/posesion_valor_laliga_2025_26.png)
 
-**Web interactiva:** https://danielalonso02.github.io/posesion-de-valor/ (reparto por tipos de los 20 equipos, perfil de equipo con mapa del campo, evoluci贸n por jornadas y explorador de partidos). C贸digo en `web/` (`index.html` + `data.json`, solo datos agregados).
+**Web interactiva:** https://danielalonso02.github.io/posesion-de-valor/ (en ingl茅s: a帽ade `?lang=en`) (reparto por tipos de los 20 equipos, perfil de equipo con mapa del campo, evoluci贸n por jornadas y explorador de partidos). C贸digo en `web/` (`index.html` + `data.json`, solo datos agregados).
 
 ## C贸mo se calcula
 
