@@ -84,6 +84,19 @@ La posesión de valor parte de una idea conocida en analítica de fútbol: dar v
 
 Datos: eventos y xG de LaLiga 2025/26 (con licencia, no incluidos) y [Metrica Sports sample-data](https://github.com/metrica-sports/sample-data) (tracking abierto).
 
+### Sensibilidad a la ventana de tiempo
+
+Pesos con los tipos fijos (definidos a 10 s) y el xG neto medido a 5, 10, 15 y 20 s:
+
+| Ventana | Defensiva | Gestión | Construcción | Territorial | Amenaza | % del valor en Amenaza | r con el ranking a 10 s |
+|---|---|---|---|---|---|---|---|
+| 5 s | −4,1 | 0,1 | 1,3 | 14,8 | 100 | 55,0 | 0,99 |
+| **10 s** | **−12,6** | **0,7** | **11,5** | **28,8** | **100** | **34,2** | **1** |
+| 15 s | −18,6 | 2,1 | 20,6 | 36,3 | 100 | 27,2 | 1,00 |
+| 20 s | −22,2 | 6,0 | 25,0 | 41,3 | 100 | 24,0 | 0,99 |
+
+El orden de los tipos y la clasificación de equipos no cambian (r ≥ 0,99; el Athletic pasa de 60,6 a 56,8). Lo que sí cambia es el peso relativo: con ventanas más largas, los tipos alejados del área tienen tiempo de acabar en tiro y suben, así que la cuota de valor de Amenaza depende de la ventana elegida.
+
 ## Limitaciones
 
 - Defensiva y Construcción se definen con lo que pasa en los 10 s siguientes: describen el uso de la posesión, no un estado previo. Su peso refleja en parte esa definición.
