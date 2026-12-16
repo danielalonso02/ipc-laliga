@@ -84,7 +84,7 @@ La posesión de valor parte de una idea conocida en analítica de fútbol: dar v
 
 Datos: eventos y xG de LaLiga 2025/26 (con licencia, no incluidos) y [Metrica Sports sample-data](https://github.com/metrica-sports/sample-data) (tracking abierto).
 
-### Sensibilidad a la ventana de tiempo
+## Sensibilidad a la ventana de tiempo
 
 Pesos con los tipos fijos (definidos a 10 s) y el xG neto medido a 5, 10, 15 y 20 s:
 
